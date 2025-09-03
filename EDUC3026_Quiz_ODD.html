@@ -1,0 +1,723 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODD Knowledge Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        .question-card {
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+        .selected {
+            background-color: #5D5CDE;
+            color: white;
+            border: 3px solid #4B4BC8;
+            box-shadow: 0 4px 12px rgba(93, 92, 222, 0.3);
+            transform: translateX(4px);
+        }
+        .correct {
+            background-color: #10B981;
+            color: white;
+        }
+        .incorrect {
+            background-color: #EF4444;
+            color: white;
+        }
+        .reference {
+            font-size: 0.875rem;
+            font-style: italic;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background-color: #F3F4F6;
+            border-left: 4px solid #5D5CDE;
+        }
+        .dark .reference {
+            background-color: #374151;
+            color: #E5E7EB;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <div id="app" class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#5D5CDE] mb-4">
+                Oppositional Defiant Disorder (ODD) <br />
+                Knowledge Assessment
+            </h1>
+            <p class="text-lg text-gray-600 dark:text-gray-300">
+                Understanding Effects, Recognition, and Evidence-Based Classroom Interventions
+            </p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button id="entryQuizBtn" class="px-6 py-3 bg-[#5D5CDE] text-white rounded-lg hover:bg-[#4B4BC8] transition-colors">
+                Pre-Quiz
+            </button>
+            <button id="exitQuizBtn" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                Post-Quiz
+            </button>
+            <button id="referencesBtn" class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                References and Further Reading
+            </button>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="hidden">
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="quizTitle" class="text-2xl font-bold"></h2>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                        Question <span id="currentQuestion">1</span> of <span id="totalQuestions">5</span>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-6">
+                    <div id="progressBar" class="bg-[#5D5CDE] h-2 rounded-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <div id="questionCard" class="question-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
+                <h3 id="questionText" class="text-xl font-semibold mb-4"></h3>
+                <div id="optionsContainer" class="space-y-3"></div>
+                <div id="questionReference" class="reference hidden"></div>
+            </div>
+
+            <div class="flex justify-between">
+                <button id="prevBtn" class="px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Previous
+                </button>
+                <button id="nextBtn" class="px-6 py-3 bg-[#5D5CDE] text-white rounded-lg hover:bg-[#4B4BC8] transition-colors">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4 text-center">Quiz Results</h2>
+                <div class="text-center mb-6">
+                    <div id="scoreDisplay" class="text-4xl font-bold text-[#5D5CDE] mb-2"></div>
+                    <div id="scoreMessage" class="text-lg text-gray-600 dark:text-gray-300"></div>
+                </div>
+                <div id="detailedResults" class="space-y-4"></div>
+                <div class="text-center mt-6">
+                    <button id="retakeBtn" class="px-6 py-3 bg-[#5D5CDE] text-white rounded-lg hover:bg-[#4B4BC8] transition-colors mr-4">
+                        Retake Quiz
+                    </button>
+                    <button id="backToMenuBtn" class="px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
+                        Back to Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- References Container -->
+        <div id="referencesContainer" class="hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-6">References</h2>
+                <div class="space-y-4 text-sm leading-relaxed">
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">American Psychiatric Association. (2022). <em>Diagnostic and statistical manual of mental disorders</em> (5th ed., text rev.). American Psychiatric Publishing.</p>
+                        <a href="https://www.psychiatry.org/psychiatrists/practice/dsm" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            Access DSM-5-TR resources
+                        </a>
+                    </div>
+                    
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">Bruhn, A. L., McDaniel, S., Fernando, J., & Troughton, L. (2015). Goal-setting interventions for students with behavioural challenges: A systematic review. <em>Behavioral Interventions</em>, <em>30</em>(1), 44-69. https://doi.org/10.17988/0198-7429-41.2.107</p>
+                        <a href="https://doi.org/10.17988/0198-7429-41.2.107" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">Burke, J. D., Rowe, R., & Boylan, K. (2014). Functional outcomes of child and adolescent oppositional defiant disorder symptoms in young adult men. <em>Journal of Child Psychology and Psychiatry</em>, <em>55</em>(3), 264-272. https://doi.org/10.1111/jcpp.12150</p>
+                        <a href="https://doi.org/10.1111/jcpp.12150" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">Staff, A. I., van den Hoofdakker, B. J., van der Oord, S., Hornstra, R., Hoekstra, P. J., Twisk, J. W. R., Oosterlaan, J., & Luman, M. (2021). Effectiveness of specific techniques in behavioural teacher training for childhood ADHD: A randomised controlled microtrial. <em>Journal of clinical child and adolescent psychology : the official journal for the Society of Clinical Child and Adolescent Psychology, American Psychological Association, Division 53,</em>, <em>50</em>(6), 763-779. https://doi.org/10.1080/15374416.2020.1846542</p>
+                        <a href="https://doi.org/10.1080/15374416.2020.1846542" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">Ghosh, A., Ray, A., & Basu, A. (2017). Oppositional defiant disorder: Current insight. <em>Psychology Research and Behavior Management</em>, <em>10</em>, 353-367. https://doi.org/10.2147/PRBM.S120582</p>
+                        <a href="https://doi.org/10.2147/PRBM.S120582" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">Kim, H., Jung, E., Lee, T., Kim, S., & Kim, H. W. (2023). Impact of comorbid oppositional defiant disorder on the clinical and neuropsychological characteristics of Korean children with attention-deficit/hyperactivity disorder. <em>Psychiatry investigation</em>, <em>20</em>(10), 962-971. https://doi.org/10.30773/pi.2023.0091</p>
+                        <a href="https://doi.org/10.30773/pi.2023.0091" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">Maggin, D. M., Pustejovsky, J. E., & Johnson, A. H. (2017). A meta-analysis of school-based group contingency interventions for students with challenging behaviour: An update. <em>Remedial and Special Education</em>, <em>38</em>(6), 353-370 https://doi.org/10.1177/0741932517716900</p>
+                        <a href="https://doi.org/10.1177/0741932517716900" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+
+                    <div class="border-b pb-4 dark:border-gray-700">
+                        <p class="mb-2">Markward, M., & Bride, B. (2001). Oppositional defiant disorder and the need for family-centred practice in schools. <em>Children & Schools</em>, <em>23</em>(2), 73-83. https://doi.org/10.1093/cs/23.2.73</p>
+                        <a href="https://doi.org/10.1093/cs/23.2.73" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+
+                    <div class="pb-4">
+                        <p class="mb-2">Veenman, B., Luman, M., & Oosterlaan, J. (2017). Further Insight into the Effectiveness of a Behavioral Teacher Program Targeting ADHD Symptoms Using Actigraphy, Classroom Observations and Peer Ratings. <em>Frontiers in psychology</em>, <em>8,</em>1157 https://doi.org/10.3389/fpsyg.2017.01157</p>
+                        <a href="https://doi.org/10.3389/fpsyg.2017.01157" target="_blank" class="text-[#5D5CDE] hover:underline">
+                            View full article
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <button id="backFromReferencesBtn" class="px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
+                        Back to Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
+                <h2 class="text-2xl font-bold mb-6">Welcome to the ODD Knowledge Assessment</h2>
+                <div class="space-y-4 text-left max-w-2xl mx-auto">
+                    <p class="text-gray-600 dark:text-gray-300">
+                        This Knowledge Assessment is designed to evaluate your understanding of Oppositional Defiant Disorder (ODD) in educational settings. <br><br />The assessment consists of:
+                    </p>
+                    <ul class="list-disc list-inside text-gray-600 dark:text-gray-300 space-y-2">
+                        <li><strong>Pre-Quiz:</strong> Assesses your baseline knowledge before viewing the training package</li>
+                        <li><strong>Post-Quiz:</strong> Evaluates your understanding after viewing the training package</li>
+                        <li><strong>References and Further Reading:</strong> Access to all academic sources used in this assessment</li>
+                    </ul>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        Each quiz contains 5 questions randomly selected from a bank of evidence-based questions which are supported by peer-reviewed research.
+                    </p>
+                </div>
+                <div class="mt-8">
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                        Select an option above to begin your assessment journey.
+                    </p>
+                     <p class="text-gray-600 dark:text-gray-300">
+                        Quiz Created by John King C3438014 For EDUC3026 Semester 2, 2025 at the University of Newcastle.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection and handling
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Question Banks
+        const entryQuestions = [
+            {
+                question: "According to research, what percentage of school-age children are affected by Oppositional Defiant Disorder (ODD)?",
+                options: ["1-2%", "3-7%", "8-12%", "15-20%"],
+                correct: 1,
+                reference: "Research demonstrates that ODD affects approximately 3-7% of school-age children (Ghosh et al., 2017)."
+            },
+            {
+                question: "Which brain regions are primarily implicated in the neurobiological dysfunction associated with ODD?",
+                options: ["Hippocampus, cerebellum, and temporal lobe", "Prefrontal cortex, amygdala, and insula", "Occipital lobe, parietal cortex, and brainstem", "Thalamus, hypothalamus, and medulla"],
+                correct: 1,
+                reference: "Structural and functional abnormalities have been identified in the prefrontal cortex, amygdala, and insula – regions critical for emotional processing and behavioural control (Ghosh et al., 2017)."
+            },
+            {
+                question: "What are the three primary symptom clusters of ODD according to current diagnostic criteria?",
+                options: ["Hyperactivity, inattention, and impulsivity", "Angry/irritable mood, argumentative/defiant behaviour, and vindictiveness", "Aggression, withdrawal, and anxiety", "Conduct problems, academic difficulties, and social isolation"],
+                correct: 1,
+                reference: "The condition is characterised by three primary symptom clusters: angry and irritable mood, argumentative and defiant behaviour, and vindictiveness (American Psychiatric Association, 2022)."
+            },
+            {
+                question: "What is the comorbidity rate between ODD and Attention-Deficit/Hyperactivity Disorder (ADHD)?",
+                options: ["20-30%", "35-45%", "50-60%", "70-80%"],
+                correct: 2,
+                reference: "ODD frequently co-occurs with other conditions, most notably Attention-Deficit/Hyperactivity Disorder (ADHD), with comorbidity rates ranging from 50-60% (Kim et al., 2023)."
+            },
+            {
+                question: "According to research, which executive function type is most severely affected in students with ODD?",
+                options: ["Cool executive functions (inhibition, planning, working memory)", "Hot executive functions (emotional regulation, motivational aspects)", "Both are equally affected", "Neither is significantly affected"],
+                correct: 1,
+                reference: "Hot executive functions, which encompass motivational, affective, and emotional aspects of cognition, show consistent abnormalities in children with ODD, particularly hypoactivation of the amygdala during emotional tasks (Ghosh et al., 2017)."
+            },
+            {
+                question: "What distinguishes ODD from typical childhood defiance?",
+                options: ["ODD occurs only in school settings", "ODD is a persistent pattern that causes significant distress and impairment", "ODD only affects academic performance", "ODD is temporary and developmental"],
+                correct: 1,
+                reference: "Unlike typical childhood defiance, which is developmentally appropriate and temporary, ODD represents a persistent pattern of behaviour that causes significant distress within the family system and substantially impacts the child's social and educational functioning (Ghosh et al., 2017)."
+            },
+            {
+                question: "Which ODD symptom dimension is most predictive of future internalising problems such as anxiety and depression?",
+                options: ["Argumentative behaviour", "Vindictiveness", "Irritability", "Defiant behaviour"],
+                correct: 2,
+                reference: "The irritability dimension, characterised by frequent temper outbursts and angry mood, predicts future internalising problems including anxiety and depression (Ghosh et al., 2017)."
+            },
+            {
+                question: "What is the primary goal of functional behaviour analysis for students with ODD?",
+                options: ["To punish inappropriate behaviours", "To identify the functions served by problematic behaviours", "To exclude students from mainstream classrooms", "To diagnose additional disorders"],
+                correct: 1,
+                reference: "Functional behaviour analysis involves identifying the specific functions served by problematic behaviours and developing interventions that address these underlying needs whilst teaching appropriate alternative behaviours (Maggin et al., 2017)."
+            },
+            {
+                question: "According to research, what environmental factors may exacerbate oppositional behaviours in students with ODD?",
+                options: ["Structured environments with clear expectations", "Classroom chaos, unpredictable routines, and inconsistent expectations", "Collaborative learning activities", "Technology-enhanced instruction"],
+                correct: 1,
+                reference: "Classroom chaos, unpredictable routines, and inconsistent expectations may exacerbate oppositional behaviours. Conversely, structured environments with clear expectations and predictable routines may reduce symptom expression (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research indicate about the academic performance of students with ODD?",
+                options: ["They consistently show cognitive limitations", "They achieve above average academically", "They frequently experience academic underachievement due to behavioural difficulties", "Academic performance is unaffected by ODD"],
+                correct: 2,
+                reference: "Students with ODD frequently experience academic underachievement, not necessarily due to cognitive limitations, but rather as a consequence of their behavioural difficulties interfering with learning opportunities and classroom engagement (Ghosh et al., 2017)."
+            },
+            {
+                question: "Which demographic group is disproportionately affected by ODD according to research?",
+                options: ["Girls in all age groups", "Boys, particularly in younger age groups", "Adolescents regardless of gender", "Adults returning to education"],
+                correct: 1,
+                reference: "The disorder affects approximately 3-7% of school-age children, with boys being disproportionately affected, particularly in younger age groups (Veenman et al., 2018)."
+            },
+            {
+                question: "What type of intervention approach shows the strongest outcomes for students with ODD?",
+                options: ["Single-component behaviour modification", "Academic support only", "Multi-component interventions", "Medication-only approaches"],
+                correct: 2,
+                reference: "Research consistently demonstrates that multi-component interventions produce the strongest outcomes for students with ODD. Effective programs combine elements of behaviour management, social skills training, academic support, and family involvement (Markward & Bride, 2001)."
+            },
+            {
+                question: "According to the research, why is understanding the neurobiological basis of ODD important for teachers?",
+                options: ["To diagnose students with ODD", "To understand that oppositional behaviours often stem from genuine difficulties rather than deliberate defiance", "To prescribe medication", "To exclude students from general education"],
+                correct: 1,
+                reference: "Professional development should address the neurobiological basis of ODD, helping teachers understand that oppositional behaviours often stem from genuine difficulties rather than deliberate defiance. This understanding can reduce teacher stress and improve teacher-student relationships (Staff et al., 2021)."
+            },
+            {
+                question: "What is a key consideration when distinguishing ODD from anxiety disorders in students?",
+                options: ["Anxiety never presents with oppositional behaviours", "Anxiety disorders may manifest as avoidance behaviours that appear oppositional but stem from fear", "ODD and anxiety cannot co-occur", "Only ODD affects academic performance"],
+                correct: 1,
+                reference: "Anxiety disorders may manifest as avoidance behaviours that appear oppositional but stem from fear or worry (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research suggest about the relationship between social skills and ODD symptoms?",
+                options: ["Social skills have no impact on ODD", "Increased social skills predict reduced symptoms of ODD over time", "Social skills training is ineffective for ODD", "Only academic skills matter for students with ODD"],
+                correct: 1,
+                reference: "Research demonstrates that increased social skills predict reduced symptoms of ODD over time, supporting the importance of these interventions (Within-person Relations Study, 2025)."
+            },
+            {
+                question: "According to research, what is essential for effective implementation of evidence-based interventions for students with ODD?",
+                options: ["Implementation without any modifications", "High fidelity to research protocols whilst adapting to local contexts", "Using only one intervention at a time", "Avoiding data collection"],
+                correct: 1,
+                reference: "Interventions must be implemented with high fidelity to research protocols whilst being adapted to local contexts and resources. This requires comprehensive training and ongoing support for implementing staff (Ghosh et al., 2017)."
+            },
+            {
+                question: "What cultural consideration is important when assessing for potential ODD in students?",
+                options: ["All cultures have identical behavioural expectations", "Behaviours that appear oppositional in one cultural context may be normative in another", "Cultural background is irrelevant to behaviour assessment", "ODD only occurs in certain cultures"],
+                correct: 1,
+                reference: "Behaviours that may appear oppositional within one cultural context may be normative or even valued within another. Teachers must be mindful of cultural differences in communication styles, authority relationships, and behavioural expectations when assessing for potential ODD (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research indicate about the functions that oppositional behaviours may serve for students with ODD?",
+                options: ["Behaviours serve only one function at a time", "Oppositional behaviours may simultaneously serve multiple functions", "All oppositional behaviours serve the same function", "Functions are irrelevant to intervention planning"],
+                correct: 1,
+                reference: "Oppositional behaviours may simultaneously serve to avoid demands, gain peer or adult attention, and express internal emotional states. Interventions must address all identified functions to be maximally effective (Maggin et al., 2017)."
+            },
+            {
+                question: "According to research, what is a key benefit of self-monitoring interventions for students with ODD?",
+                options: ["They eliminate the need for teacher involvement", "They address the need for autonomy whilst building self-regulation skills", "They focus only on academic skills", "They require no training or support"],
+                correct: 1,
+                reference: "Self-monitoring represents a particularly promising intervention for students with ODD, as it addresses the need for autonomy whilst building self-regulation skills. Research demonstrates that self-monitoring interventions can significantly reduce problem behaviours whilst increasing on-task behaviour and academic engagement (Bruhn et al., 2015)."
+            },
+            {
+                question: "What does research suggest about teacher consultation and support for working with students with ODD?",
+                options: ["Teachers need no additional support", "Ongoing consultation is essential for preventing teacher burnout and maintaining intervention fidelity", "One training session is sufficient", "Support is only needed for new teachers"],
+                correct: 1,
+                reference: "Regular consultation provides opportunities for celebrating successes and maintaining intervention fidelity. Given the challenging nature of working with students with ODD, ongoing support is essential for preventing teacher burnout and maintaining effective intervention implementation (Staff et al., 2021)."
+            }
+        ];
+
+        const exitQuestions = [
+            {
+                question: "Based on research findings, which intervention component is considered a cornerstone of effective support for students with ODD?",
+                options: ["Medication management", "Functional behaviour analysis", "Peer tutoring", "Independent study"],
+                correct: 1,
+                reference: "Functional behaviour analysis represents a cornerstone of effective intervention for students with ODD (Maggin et al., 2017)."
+            },
+            {
+                question: "According to research, what should be the primary focus when implementing Positive Behaviour Support (PBS) for students with ODD?",
+                options: ["Punishment of inappropriate behaviours", "Prevention through environmental modifications and teaching appropriate behaviours", "Exclusion from group activities", "Reducing academic expectations"],
+                correct: 1,
+                reference: "Positive Behaviour Support provides a comprehensive framework emphasising prevention through environmental modifications, teaching of appropriate behaviours, and systematic use of reinforcement to strengthen desired responses (Maggin et al., 2017)."
+            },
+            {
+                question: "According to research, what is the relationship between the defiant dimension of ODD and future outcomes?",
+                options: ["It predicts improved academic performance", "It more strongly predicts externalising problems and potential progression to conduct disorder", "It has no predictive value", "It only affects social relationships"],
+                correct: 1,
+                reference: "The defiant dimension, encompassing argumentative behaviour and vindictiveness, more strongly predicts externalising problems and potential progression to conduct disorder (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research emphasise about the timing of intervention for students with ODD?",
+                options: ["Intervention should wait until adolescence", "Early recognition and intervention are crucial for preventing progression to more severe problems", "Intervention timing is not important", "Only crisis intervention is effective"],
+                correct: 1,
+                reference: "Early recognition and intervention are crucial for preventing the progression to more severe conduct problems and improving long-term educational and social outcomes (American Psychiatric Association, 2022)."
+            },
+            {
+                question: "According to research findings, what is essential for sustainable implementation of ODD interventions in schools?",
+                options: ["External funding for all interventions", "Embedding strategies within existing school systems and practices", "Hiring additional specialist staff", "Reducing class sizes"],
+                correct: 1,
+                reference: "Intervention sustainability requires embedding strategies within existing school systems and practices. This includes ensuring that interventions are feasible within typical classroom routines and do not place excessive demands on teacher time or resources (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research indicate about the importance of data collection in ODD interventions?",
+                options: ["Data collection is unnecessary", "Regular data collection allows for timely adjustments and provides objective evidence of progress", "Data should only be collected annually", "Subjective observations are sufficient"],
+                correct: 1,
+                reference: "Data collection and progress monitoring are essential components of effective intervention. Regular collection of behavioural data allows for timely adjustments to intervention strategies and provides objective evidence of progress or need for modification (Ghosh et al., 2017)."
+            },
+            {
+                question: "According to research, what type of professional development is most effective for supporting teachers working with students with ODD?",
+                options: ["One-time workshops", "Online modules only", "Coaching models that provide classroom-based support", "Reading assignments only"],
+                correct: 2,
+                reference: "Coaching models that provide classroom-based support prove particularly effective for building teacher capacity and confidence (Staff et al., 2021)."
+            },
+            {
+                question: "What does research suggest about group composition in social skills training for students with ODD?",
+                options: ["Groups should include only students with ODD", "Careful attention must be paid to avoid aggregating students with similar behavioural challenges", "Group composition doesn't matter", "Individual training is always preferred"],
+                correct: 1,
+                reference: "Careful attention must be paid to group composition to avoid aggregating students with similar behavioural challenges, which may inadvertently reinforce problematic behaviours (Ghosh et al., 2017)."
+            },
+            {
+                question: "According to research, what is a key principle when setting self-monitoring goals for students with ODD?",
+                options: ["Goals should be extremely challenging", "Target behaviours should be clearly defined, positively stated, and within the student's current capacity for change", "Goals should focus on eliminating all problem behaviours immediately", "Academic goals should be prioritised over behavioural goals"],
+                correct: 1,
+                reference: "Target behaviours should be clearly defined, positively stated, and within the student's current capacity for change (Bruhn et al., 2015)."
+            },
+            {
+                question: "What does research indicate about the academic support component of comprehensive ODD interventions?",
+                options: ["Academic support is unnecessary", "Academic support is crucial but often overlooked, as academic difficulties contribute to behavioural challenges", "Only behavioural interventions are needed", "Academic support should be delayed until behaviour improves"],
+                correct: 1,
+                reference: "Academic support represents a crucial but often overlooked component of comprehensive intervention. Students with ODD frequently experience academic difficulties that contribute to their behavioural challenges. Providing appropriate academic accommodations and support can significantly reduce oppositional behaviours (Markward & Bride, 2001)."
+            },
+            {
+                question: "According to research, what is important about environmental modifications for students with ODD?",
+                options: ["Environmental factors have no impact", "Modifications should include designated calm-down spaces and visual supports for behavioural expectations", "Only physical changes are needed", "Environmental modifications are only temporary"],
+                correct: 1,
+                reference: "Environmental modifications such as designated calm-down spaces and visual supports for behavioural expectations prove particularly beneficial (Maggin et al., 2017)."
+            },
+            {
+                question: "What does research emphasise about the emotional aspects of working with students who display challenging behaviours?",
+                options: ["Teachers' emotions are irrelevant", "Professional development should address emotional aspects and provide stress management strategies", "Emotional support is only needed for students", "Teachers should handle emotions independently"],
+                correct: 1,
+                reference: "Professional development should also address the emotional aspects of working with challenging students, providing teachers with strategies for managing their own stress and maintaining positive relationships with students who display oppositional behaviours (Staff et al., 2021)."
+            },
+            {
+                question: "According to research, what is a priority area for future research in ODD interventions?",
+                options: ["Developing more punitive approaches", "Additional investigation into the effectiveness of specific intervention components for different ODD symptom dimensions", "Reducing intervention complexity", "Focusing only on medication treatments"],
+                correct: 1,
+                reference: "Additional investigation is needed into the effectiveness of specific intervention components for different ODD symptom dimensions. Understanding which interventions are most effective for irritability versus defiance dimensions could inform more targeted intervention approaches (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research indicate about the importance of understanding 'hot' versus 'cool' executive functions in ODD?",
+                options: ["This distinction is not relevant", "Understanding this distinction helps explain why traditional behaviour management approaches often prove insufficient", "Only 'cool' functions matter", "Both function types are equally affected"],
+                correct: 1,
+                reference: "These neurobiological differences help explain why traditional behaviour management approaches often prove insufficient for students with ODD (Ghosh et al., 2017)."
+            },
+            {
+                question: "According to research, what is essential for effective social skills training for students with ODD?",
+                options: ["Implicit instruction only", "Explicit instruction with multiple opportunities for practice and feedback across various contexts", "One-time training sessions", "Focus only on academic skills"],
+                correct: 1,
+                reference: "Instruction should be explicit, with multiple opportunities for practice and feedback across various contexts (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research suggest about the coordination of interventions across different settings for students with ODD?",
+                options: ["School interventions are sufficient", "Effective programs address student needs across home, school, and community settings", "Home interventions are not necessary", "Each setting should use different approaches"],
+                correct: 1,
+                reference: "The most effective multi-component approaches address student needs across all relevant contexts, including home, school, and community settings. This requires coordination between teachers, parents, and other professionals to ensure consistency in expectations and intervention approaches (Markward & Bride, 2001)."
+            },
+            {
+                question: "According to research, what is important about the emotional regulation instruction component of ODD interventions?",
+                options: ["It's not necessary for students with ODD", "It should focus on helping students recognise emotional states, understand triggers, and implement coping strategies", "Only cognitive strategies should be taught", "Emotional regulation cannot be taught"],
+                correct: 1,
+                reference: "Emotional regulation instruction focuses on helping students recognise emotional states, understand triggers for emotional responses, and implement appropriate coping strategies. Techniques such as deep breathing, progressive muscle relaxation, and cognitive restructuring prove particularly beneficial (Ghosh et al., 2017)."
+            },
+            {
+                question: "What does research indicate about the long-term effectiveness of classroom interventions for students with ODD?",
+                options: ["Long-term effectiveness is well established", "Most existing research focuses on short-term outcomes, with limited understanding of sustained effects", "Interventions are only effective short-term", "Long-term studies show no benefits"],
+                correct: 1,
+                reference: "Research examining the long-term effectiveness of classroom interventions for students with ODD is needed. Most existing research focuses on short-term outcomes, with limited understanding of sustained effects over time (Ghosh et al., 2017)."
+            },
+            {
+                question: "According to research, what is the role of educational systems in supporting students with ODD?",
+                options: ["Educational systems have no specific role", "Educational systems have a crucial role in providing appropriate evidence-based support", "Only families should provide support", "Support should be limited to crisis intervention"],
+                correct: 1,
+                reference: "Educational systems have a crucial role in providing appropriate support for students with ODD. Through implementation of evidence-based practices and commitment to comprehensive intervention approaches, schools can significantly improve outcomes for these vulnerable learners whilst maintaining positive classroom environments for all students (American Psychiatric Association, 2022)."
+            }
+        ];
+
+        // Quiz state
+        let currentQuiz = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let selectedAnswers = [];
+        let quizResults = [];
+
+        // DOM elements
+        const entryQuizBtn = document.getElementById('entryQuizBtn');
+        const exitQuizBtn = document.getElementById('exitQuizBtn');
+        const referencesBtn = document.getElementById('referencesBtn');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const referencesContainer = document.getElementById('referencesContainer');
+        const quizTitle = document.getElementById('quizTitle');
+        const currentQuestion = document.getElementById('currentQuestion');
+        const totalQuestions = document.getElementById('totalQuestions');
+        const progressBar = document.getElementById('progressBar');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const questionReference = document.getElementById('questionReference');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const scoreMessage = document.getElementById('scoreMessage');
+        const detailedResults = document.getElementById('detailedResults');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const backToMenuBtn = document.getElementById('backToMenuBtn');
+        const backFromReferencesBtn = document.getElementById('backFromReferencesBtn');
+
+        // Event listeners
+        entryQuizBtn.addEventListener('click', () => startQuiz('entry'));
+        exitQuizBtn.addEventListener('click', () => startQuiz('exit'));
+        referencesBtn.addEventListener('click', showReferences);
+        prevBtn.addEventListener('click', previousQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        retakeBtn.addEventListener('click', retakeQuiz);
+        backToMenuBtn.addEventListener('click', showWelcomeScreen);
+        backFromReferencesBtn.addEventListener('click', showWelcomeScreen);
+
+        function startQuiz(type) {
+            currentQuiz = type;
+            const questionBank = type === 'entry' ? entryQuestions : exitQuestions;
+            currentQuestions = shuffleArray([...questionBank]).slice(0, 5);
+            currentQuestionIndex = 0;
+            selectedAnswers = new Array(5).fill(null);
+            quizResults = [];
+            
+            quizTitle.textContent = type === 'entry' ? 'Pre-Quiz - Baseline Knowledge Assessment' : 'Post-Quiz - Post-Training Assessment';
+            totalQuestions.textContent = '5';
+            
+            hideAllContainers();
+            quizContainer.classList.remove('hidden');
+            
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            
+            currentQuestion.textContent = currentQuestionIndex + 1;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / 5) * 100}%`;
+            
+            questionText.textContent = question.question;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full p-4 text-left bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-all duration-200 border relative flex items-center';
+                
+                // Create radio button indicator
+                const radioIndicator = document.createElement('div');
+                radioIndicator.className = 'w-5 h-5 border-2 border-gray-400 dark:border-gray-500 rounded-full mr-3 flex-shrink-0 flex items-center justify-center transition-all duration-200';
+                
+                const radioInner = document.createElement('div');
+                radioInner.className = 'w-2.5 h-2.5 bg-white rounded-full opacity-0 transition-opacity duration-200';
+                radioIndicator.appendChild(radioInner);
+                
+                // Create text container
+                const textContainer = document.createElement('span');
+                textContainer.textContent = option;
+                textContainer.className = 'flex-1';
+                
+                button.appendChild(radioIndicator);
+                button.appendChild(textContainer);
+                
+                button.addEventListener('click', () => selectOption(index));
+                
+                if (selectedAnswers[currentQuestionIndex] === index) {
+                    button.classList.add('selected');
+                    radioIndicator.classList.add('border-[#4B4BC8]');
+                    radioInner.classList.remove('opacity-0');
+                }
+                
+                optionsContainer.appendChild(button);
+            });
+            
+            questionReference.classList.add('hidden');
+            
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = currentQuestionIndex === 4 ? 'Finish Quiz' : 'Next';
+        }
+
+        function selectOption(optionIndex) {
+            selectedAnswers[currentQuestionIndex] = optionIndex;
+            
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach((button, index) => {
+                button.classList.remove('selected');
+                const radioIndicator = button.querySelector('div');
+                const radioInner = radioIndicator.querySelector('div');
+                
+                // Reset all radio indicators
+                radioIndicator.classList.remove('border-[#4B4BC8]');
+                radioIndicator.classList.add('border-gray-400', 'dark:border-gray-500');
+                radioInner.classList.add('opacity-0');
+                
+                if (index === optionIndex) {
+                    button.classList.add('selected');
+                    radioIndicator.classList.remove('border-gray-400', 'dark:border-gray-500');
+                    radioIndicator.classList.add('border-[#4B4BC8]');
+                    radioInner.classList.remove('opacity-0');
+                }
+            });
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < 4) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            // Calculate results
+            let correctAnswers = 0;
+            quizResults = [];
+            
+            currentQuestions.forEach((question, index) => {
+                const isCorrect = selectedAnswers[index] === question.correct;
+                if (isCorrect) correctAnswers++;
+                
+                quizResults.push({
+                    question: question.question,
+                    selectedAnswer: question.options[selectedAnswers[index]] || 'Not answered',
+                    correctAnswer: question.options[question.correct],
+                    isCorrect: isCorrect,
+                    reference: question.reference
+                });
+            });
+            
+            const percentage = Math.round((correctAnswers / 5) * 100);
+            
+            hideAllContainers();
+            resultsContainer.classList.remove('hidden');
+            
+            scoreDisplay.textContent = `${correctAnswers}/5 (${percentage}%)`;
+            
+            let message = '';
+            if (percentage >= 80) {
+                message = 'Excellent! You have demonstrated strong understanding of ODD concepts.';
+            } else if (percentage >= 60) {
+                message = 'Good work! You show solid understanding with room for improvement.';
+            } else {
+                message = 'Consider reviewing the training materials to strengthen your understanding.';
+            }
+            scoreMessage.textContent = message;
+            
+            displayDetailedResults();
+        }
+
+        function displayDetailedResults() {
+            detailedResults.innerHTML = '';
+            
+            quizResults.forEach((result, index) => {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'border border-gray-200 dark:border-gray-700 rounded-lg p-4';
+                
+                const statusClass = result.isCorrect ? 'text-green-600' : 'text-red-600';
+                const statusIcon = result.isCorrect ? '✓' : '✗';
+                
+                resultDiv.innerHTML = `
+                    <div class="flex items-start justify-between mb-2">
+                        <h4 class="font-semibold text-sm">Question ${index + 1}</h4>
+                        <span class="${statusClass} font-bold">${statusIcon}</span>
+                    </div>
+                    <p class="text-sm mb-2">${result.question}</p>
+                    <div class="text-xs space-y-1">
+                        <p><strong>Your answer:</strong> ${result.selectedAnswer}</p>
+                        <p><strong>Correct answer:</strong> ${result.correctAnswer}</p>
+                    </div>
+                    <div class="reference mt-2">${result.reference}</div>
+                `;
+                
+                detailedResults.appendChild(resultDiv);
+            });
+        }
+
+        function retakeQuiz() {
+            startQuiz(currentQuiz);
+        }
+
+        function showReferences() {
+            hideAllContainers();
+            referencesContainer.classList.remove('hidden');
+        }
+
+        function showWelcomeScreen() {
+            hideAllContainers();
+            welcomeScreen.classList.remove('hidden');
+        }
+
+        function hideAllContainers() {
+            welcomeScreen.classList.add('hidden');
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.add('hidden');
+            referencesContainer.classList.add('hidden');
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Initialize with welcome screen
+        showWelcomeScreen();
+    </script>
+</body>
+</html
